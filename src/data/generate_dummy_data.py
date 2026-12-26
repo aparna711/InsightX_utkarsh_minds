@@ -136,9 +136,11 @@ def generate_dummy_dataset(
     customers_df = pd.DataFrame(cust_rows).astype(object)
     # Inject issues into customers
     for i in [2, 15, 40]:
-        customers_df.loc[i, "segment"] = _inject_category_noise(str(customers_df.loc[i, "segment"]), py_rng)
+        if i < len(customers_df):
+            customers_df.loc[i, "segment"] = _inject_category_noise(str(customers_df.loc[i, "segment"]), py_rng)
     for i in [3, 19, 27]:
-        customers_df.loc[i, "gender"] = _inject_category_noise(str(customers_df.loc[i, "gender"]), py_rng)
+        if i < len(customers_df):
+            customers_df.loc[i, "gender"] = _inject_category_noise(str(customers_df.loc[i, "gender"]), py_rng)
     customers_df.loc[5, "email"] = "N/A"
     customers_df.loc[6, "gender"] = "N/A"
     customers_df.loc[8, "customer_name"] = ""

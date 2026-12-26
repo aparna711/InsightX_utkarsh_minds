@@ -1,13 +1,6 @@
-"""Entry point placeholder for the InsightX Streamlit dashboard (Step 4/5)."""
+"""Compatibility wrapper delegating to app/streamlit_app.py."""
 
-import streamlit as st
-
-
-def main() -> None:
-    st.set_page_config(page_title="InsightX Analytics", layout="wide")
-    st.title("InsightX: AI-Powered Business Analytics Platform")
-    st.info("Step 1 (Data Layer & Quality Pipeline) initialized. Dashboard UI will be built in upcoming steps.")
-
+from app.streamlit_app import main
 
 if __name__ == "__main__":
     main()

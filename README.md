@@ -13,8 +13,9 @@ InsightX_utkarsh_minds/
 │   ├── data/                # Step 1: Data generation, loading, validation, cleaning & logs
 │   ├── database/            # Step 2: SQLite loader, DatabaseManager & ETL pipeline
 │   ├── statistics/          # Step 3: StatisticalAnalyzer & HypothesisTester (SciPy)
-│   ├── visualization/       # Step 4: Plotly charts
-│   └── genai/               # Step 5: Natural-language analytics
+│   ├── visualization/       # Step 4: Indigo Analytics theme & Plotly chart builders
+│   └── genai/               # Step 4: Verified AI Data Analyst & Read-Only Ask Your Data
+├── .streamlit/              # Streamlit Indigo Analytics base theme config
 ├── sql/                     # SQL schemas and analytical queries
 ├── database/                # Local SQLite database directory
 ├── data/
@@ -42,7 +43,11 @@ InsightX_utkarsh_minds/
    ```bash
    python -m src.database.pipeline
    ```
-4. Run the test suite:
+4. Launch the Streamlit application:
+   ```bash
+   streamlit run app/streamlit_app.py
+   ```
+5. Run the test suite:
    ```bash
    python -m pytest -v
    ```

@@ -29,3 +29,11 @@ class DatabaseError(InsightXError):
 
 class StatisticsError(InsightXError):
     """Raised when statistical analysis or hypothesis testing inputs are invalid."""
+
+
+class VisualizationError(InsightXError):
+    """Raised when chart construction receives invalid columns or empty data."""
+
+
+class GenAIError(InsightXError):
+    """Raised when SQL safety validation, read-only execution, or LLM generation fails."""
