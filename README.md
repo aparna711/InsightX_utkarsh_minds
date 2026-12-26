@@ -56,7 +56,8 @@ For detailed module notes, see [docs/step1_architecture.md](docs/step1_architect
 git clone <your-repo-url>
 cd InsightX_utkarsh_minds
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# To activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1 or .venv\scripts\activate 
 # macOS/Linux:        source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
