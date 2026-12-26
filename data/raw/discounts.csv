@@ -1,0 +1,9 @@
+discount_id,discount_code,discount_type,discount_value,min_order_inr,start_date,end_date,is_active
+DISC-001,FESTIVE10,Percentage,10.0,999.0,2025-01-01,2026-06-30,True
+DISC-002,WELCOME15,percentage ,15.0,1499.0,2025-01-01,2026-06-30,True
+DISC-003,FLAT250,Flat,250.0,1999.0,2025-02-01,2026-05-31,True
+DISC-004,MONSOON20,Percentage,20.0,"₹2,499",2025-06-01,2025-09-30,False
+DISC-005,DIWALI25,Percentage,25.0,2999.0,2025-10-01,2025-11-30,False
+DISC-006,VIP30,Percentage,30.0,4999.0,2025-01-15,2026-06-30,True
+DISC-007,CLEARANCE50,Percentage,145.0,500.0,2025-12-01,2025-11-01,True
+DISC-008,B2BBULK,Flat,-100.0,10000.0,2025-03-01,2026-04-30,yes

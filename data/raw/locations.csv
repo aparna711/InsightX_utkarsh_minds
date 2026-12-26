@@ -1,0 +1,17 @@
+location_id,city,state,region,tier,delivery_hub_active
+LOC-001,Mumbai,Maharashtra,West,Tier 1,True
+LOC-002,  bengaluru ,Karnataka,South,Tier 1,True
+LOC-003,New Delhi,Delhi,NORTH,Tier 1,True
+LOC-004,Hyderabad,Telangana,South,Tier 1,True
+LOC-005,Pune,Maharashtra,West,N/A,True
+LOC-006,Chennai,Tamil Nadu,South,Tier 1,True
+LOC-007,Ahmedabad,Gujarat,West,Tier 2,maybe
+LOC-008,Jaipur,Rajasthan,North,Tier 2,True
+LOC-009,Kochi,Kerala,South,Tier 2,True
+LOC-010,KOLKATA,West Bengal,East,Tier 1,True
+LOC-011,Lucknow,Uttar Pradesh,North,Tier 2,False
+LOC-012,Indore,Madhya Pradesh,Central,Tier 2,True
+LOC-013,Guwahati,Assam,Northeast,Tier 3,False
+LOC-014,Surat,Gujarat,West,Tier 2,True
+LOC-001,Mumbai,Maharashtra,West,Tier 1,True
+LOC-004,Hyderabad,Telangana,South,,True

@@ -1,0 +1,62 @@
+product_id,product_name,category,sub_category,unit_cost_inr,unit_price_inr,stock_qty
+PROD-0001,Eco Wearables Series 1,Electronics,Wearables,12212.77,16165.31,71
+PROD-0002,Eco Cookware Edition 2,Home and Kitchen,Cookware,2177.76,2993.23,266
+PROD-0003,Max Menswear Core 3,Apparel,Menswear,2000.87,3146.31,444
+PROD-0004,Eco Fragrance Lite 4,Beauty & Personal Care,Fragrance,1497.25,"₹4,999.00",60
+PROD-0005,Eco Snacks Studio 5,Grocery-&-Staples,Snacks,912.06,1506.48,30
+PROD-0006,Smart Wearables Lite 6,Electronics,Wearables,8874.05,15162.69,74
+PROD-0007,Prime Cookware Essential 7,Home & Kitchen,Cookware,1302.19,price_tbd,364
+PROD-0008,Ultra Womenswear Plus 8,Apparel,Womenswear,798.43,1284.94,439
+PROD-0009,Eco Fragrance Series 9,Beauty & Personal Care,Fragrance,1967.32,2543.34,257
+PROD-0010,Aura Snacks Plus 10,GROCERY & STAPLES,Snacks,184.2,332.97,257
+PROD-0011,Pro Audio Studio 11,Electronics,Audio,2935.38,5058.22,23
+PROD-0012,Smart Cookware Core 12,Home & Kitchen,Cookware,953.53,-899.0,343
+PROD-0013,Smart Menswear Plus 13,Apparel,Menswear,2240.17,3276.74,217
+PROD-0014,Classic Fragrance Pack 14,Beauty & Personal Care,Fragrance,-120.0,2622.17,111
+PROD-0015,Pro Snacks Plus 15,Grocery-&-Staples,Snacks,704.12,1213.7,225
+PROD-0016,Pro Wearables Core 16,Electronics,Wearables,10765.37,16783.05,75
+PROD-0017,Classic Storage Pack 17,Home & Kitchen,Storage,1902.76,495000.0,261
+PROD-0018,Ultra Womenswear Lite 18,Apparel,Womenswear,2662.12,4322.45,336
+PROD-0019,Smart Skincare Edition 19,Beauty & Personal Care,Skincare,1655.03,2978.18,304
+PROD-0020,Ultra Snacks Plus 20,Grocery & Staples,Snacks,607.83,1058.28,-12
+PROD-0021,Eco Audio Studio 21,Electronics,Audio,2299.69,3557.71,18
+PROD-0022,Ultra Cookware Pack 22,home & kitchen,Cookware,4012.7,5248.14,483
+PROD-0023,Prime Womenswear Edition 23,Apparel,Womenswear,2444.08,3717.25,322
+PROD-0024,Aura Skincare Core 24,Beauty & Personal Care,null,174.04,302.62,395
+PROD-0025,Aura Beverages Series 25,Grocery & Staples,Beverages,988.12,1347.55,239
+PROD-0026,Prime Wearables Studio 26,Electronics,Wearables,6974.45,10116.93,127
+PROD-0027,Eco Cookware Lite 27,Home & Kitchen,Cookware,5120.8,7435.3,155
+PROD-0028,Ultra Footwear Pack 28,Apparel,Footwear,1293.39,1996.11,215
+PROD-0029,Smart Fragrance Studio 29,Beauty & Personal Care,Fragrance,1628.86,2173.2,147
+PROD-0030,Ultra Beverages Essential 30,Grocery & Staples,Beverages,294.24,486.8,235
+PROD-0031,Prime Accessories Studio 31,Electronics,Accessories,10132.39,13733.04,480
+PROD-0032,Eco Storage Lite 32,Home & Kitchen,Storage,676.97,985.8,66
+PROD-0033,Classic Menswear Series 33,Apparel,Menswear,801.69,1083.84,169
+PROD-0034,Eco Skincare Studio 34,Beauty & Personal Care,Skincare,513.79,674.42,165
+PROD-0035,Prime Beverages Essential 35,Grocery & Staples,Beverages,224.65,364.99,295
+PROD-0036,Classic Accessories Lite 36,Electronics,Accessories,1742.4,3140.23,89
+PROD-0037,Ultra Cookware Lite 37,Home & Kitchen,Cookware,528.75,895.93,418
+PROD-0038,Classic Footwear Lite 38,Apparel,Footwear,2023.72,2864.17,40
+PROD-0039,Prime Fragrance Studio 39,Beauty & Personal Care,Fragrance,879.38,1411.21,492
+PROD-0040,Aura Snacks Plus 40,Grocery & Staples,Snacks,1055.26,1415.01,259
+PROD-0041,Ultra Audio Essential 41,Electronics,Audio,1142.29,1930.38,446
+PROD-0042,Max Cookware Essential 42,Home & Kitchen,Cookware,1674.55,2457.57,129
+PROD-0043,Prime Womenswear Core 43,Apparel,Womenswear,1214.98,2164.47,18
+PROD-0044,Ultra Fragrance Series 44,Beauty & Personal Care,Fragrance,1029.27,1795.07,196
+PROD-0045,Eco Organic Essential 45,Grocery & Staples,Organic,760.61,1353.52,210
+PROD-0046,Max Audio Pack 46,Electronics,Audio,2131.7,2865.1,463
+PROD-0047,Smart Storage Series 47,Home & Kitchen,Storage,5982.5,7716.36,170
+PROD-0048,Ultra Menswear Essential 48,Apparel,Menswear,2524.32,3617.69,403
+PROD-0049,Smart Skincare Pack 49,Beauty & Personal Care,Skincare,1480.28,2548.04,415
+PROD-0050,Smart Snacks Essential 50,Grocery & Staples,Snacks,658.36,881.05,274
+PROD-0051,Ultra Audio Edition 51,Electronics,Audio,5731.19,8975.03,347
+PROD-0052,Pro Storage Plus 52,Home & Kitchen,Storage,1510.69,2595.03,325
+PROD-0053,Classic Menswear Plus 53,Apparel,Menswear,1557.22,2410.99,308
+PROD-0054,Prime Skincare Series 54,Beauty & Personal Care,Skincare,846.22,1334.16,127
+PROD-0055,Pro Beverages Core 55,Grocery & Staples,Beverages,385.35,604.69,103
+PROD-0056,Ultra Audio Series 56,Electronics,Audio,4753.48,6187.52,347
+PROD-0057,Eco Appliances Series 57,Home & Kitchen,Appliances,5170.33,7826.6,388
+PROD-0058,Aura Menswear Pack 58,Apparel,Menswear,1968.19,2641.27,174
+PROD-0059,Prime Fragrance Studio 59,Beauty & Personal Care,Fragrance,1598.74,2175.13,283
+PROD-0060,Ultra Organic Pack 60,Grocery & Staples,Organic,651.23,1056.72,273
+PROD-0003,Max Menswear Core 3,Apparel,Menswear,2000.87,3146.31,444
