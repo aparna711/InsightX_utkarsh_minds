@@ -24,7 +24,11 @@ from src.visualization.theme import (
     CORRELATION_COLORSCALE,
     INDIGO_SEQUENTIAL_COLORSCALE,
     PALETTE,
+    get_indigo_css,
+    get_sidebar_logo_svg,
     kpi_card_html,
+    register_indigo_plotly_template,
+    sidebar_db_footer_html,
     status_badge_html,
 )
 
@@ -35,6 +39,8 @@ def test_indigo_theme_palette_and_streamlit_config() -> None:
     assert PALETTE.card_bg == "#FFFFFF"
     assert PALETTE.card_border == "#E2E8F0"
     assert PALETTE.sidebar_bg == "#1E1B4B"
+    assert PALETTE.sidebar_hover == "#312E81"
+    assert PALETTE.sidebar_nav_text == "#E0E7FF"
     assert PALETTE.sidebar_text == "#F8FAFC"
     assert PALETTE.text_primary == "#0F172A"
     assert PALETTE.text_secondary == "#475569"
@@ -55,6 +61,28 @@ def test_indigo_theme_palette_and_streamlit_config() -> None:
     assert 'primaryColor = "#4F46E5"' in config_text
     assert 'backgroundColor = "#F8FAFC"' in config_text
     assert 'secondaryBackgroundColor = "#FFFFFF"' in config_text
+    assert "Inter" in config_text
+
+    css = get_indigo_css()
+    for expected_token in (
+        "17px",
+        "34px",
+        "24px",
+        "30px",
+        "15px",
+        "44px",
+        "#312E81",
+        "#E0E7FF",
+        "#4F46E5",
+        "Inter",
+        "@media (max-width: 768px)",
+        "stSidebarNavLink",
+        "stNavSectionHeader",
+    ):
+        assert expected_token in css
+
+    assert "InsightX" in get_sidebar_logo_svg()
+    assert "Database Status" in sidebar_db_footer_html(True, "insightx.db", 100)
 
     dockerfile_text = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert ".streamlit" in dockerfile_text
@@ -64,6 +92,15 @@ def test_indigo_theme_palette_and_streamlit_config() -> None:
     badge = status_badge_html("success", "Safe Query")
     assert "✓" in badge and "Safe Query" in badge
     assert "ix-kpi-value" in kpi_card_html("Revenue", "₹1,000.00")
+
+    import plotly.io as pio
+
+    tpl_name = register_indigo_plotly_template()
+    tpl_layout = pio.templates[tpl_name].layout
+    assert tpl_layout.font.size == 15
+    assert tpl_layout.title.font.size == 22
+    assert tpl_layout.xaxis.title.font.size == 16
+    assert tpl_layout.legend.font.size == 14
 
 
 def test_all_six_plotly_chart_builders_and_heatmap_scales() -> None:

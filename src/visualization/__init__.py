@@ -13,21 +13,26 @@ from src.visualization.charts import (
 from src.visualization.theme import (
     CHART_COLORS,
     CORRELATION_COLORSCALE,
+    FONT_FAMILY,
     INDIGO_SEQUENTIAL_COLORSCALE,
     INDIGO_TEMPLATE_NAME,
     PALETTE,
     IndigoPalette,
     apply_indigo_layout,
     get_indigo_css,
+    get_sidebar_icon_svg,
+    get_sidebar_logo_svg,
     kpi_card_html,
     page_header_html,
     register_indigo_plotly_template,
+    sidebar_db_footer_html,
     status_badge_html,
 )
 
 __all__ = [
     "CHART_COLORS",
     "CORRELATION_COLORSCALE",
+    "FONT_FAMILY",
     "INDIGO_SEQUENTIAL_COLORSCALE",
     "INDIGO_TEMPLATE_NAME",
     "IndigoPalette",
@@ -42,8 +47,11 @@ __all__ = [
     "build_line_chart",
     "build_scatter_chart",
     "get_indigo_css",
+    "get_sidebar_icon_svg",
+    "get_sidebar_logo_svg",
     "kpi_card_html",
     "page_header_html",
     "register_indigo_plotly_template",
+    "sidebar_db_footer_html",
     "status_badge_html",
 ]

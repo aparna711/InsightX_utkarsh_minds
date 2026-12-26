@@ -41,9 +41,12 @@ from src.visualization.charts import (
 )
 from src.visualization.theme import (
     get_indigo_css,
+    get_sidebar_icon_svg,
+    get_sidebar_logo_svg,
     kpi_card_html,
     page_header_html,
     register_indigo_plotly_template,
+    sidebar_db_footer_html,
     status_badge_html,
 )
 
@@ -57,6 +60,32 @@ PAGES: tuple[str, ...] = (
     "Visualization",
     "AI Data Analyst",
     "Ask Your Data",
+)
+
+PAGE_GROUPS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
+    (
+        "Overview",
+        (
+            ("Home", ":material/home:", "home"),
+            ("Executive Dashboard", ":material/dashboard:", "executive-dashboard"),
+        ),
+    ),
+    (
+        "Analysis",
+        (
+            ("Data Explorer", ":material/table_view:", "data-explorer"),
+            ("Statistical Analysis", ":material/analytics:", "statistical-analysis"),
+            ("Hypothesis Testing", ":material/science:", "hypothesis-testing"),
+            ("Visualization", ":material/bar_chart:", "visualization"),
+        ),
+    ),
+    (
+        "AI Tools",
+        (
+            ("AI Data Analyst", ":material/psychology:", "ai-data-analyst"),
+            ("Ask Your Data", ":material/chat:", "ask-your-data"),
+        ),
+    ),
 )
 
 
@@ -980,6 +1009,21 @@ def _render_ask_your_data() -> None:
                 st.error(str(exc))
 
 
+def _render_sidebar_footer(analytics_df: pd.DataFrame) -> None:
+    db_path = Path(st.session_state.active_db_path)
+    is_ready = db_path.exists()
+    row_count = len(analytics_df) if isinstance(analytics_df, pd.DataFrame) else None
+    with st.sidebar:
+        st.markdown(
+            sidebar_db_footer_html(
+                is_ready=is_ready,
+                db_filename=db_path.name,
+                row_count=row_count,
+            ),
+            unsafe_allow_html=True,
+        )
+
+
 def main() -> None:
     st.set_page_config(
         page_title="InsightX — Indigo Analytics",
@@ -993,10 +1037,11 @@ def main() -> None:
     _init_session_state()
     db = _get_db_manager()
 
-    with st.sidebar:
-        st.title("InsightX")
-        st.caption("Indigo Analytics Platform")
-        selected_page = st.radio("Navigation", options=list(PAGES), index=0)
+    st.logo(
+        get_sidebar_logo_svg(),
+        size="large",
+        icon_image=get_sidebar_icon_svg(),
+    )
 
     try:
         analytics_df = _load_active_analytics_df()
@@ -1004,22 +1049,33 @@ def main() -> None:
         st.error(f"Failed to load active dataset from SQLite: {exc}")
         analytics_df = pd.DataFrame()
 
-    if selected_page == "Home":
-        _render_home_page(db)
-    elif selected_page == "Executive Dashboard":
-        _render_executive_dashboard(db, analytics_df)
-    elif selected_page == "Data Explorer":
-        _render_data_explorer(db)
-    elif selected_page == "Statistical Analysis":
-        _render_statistical_analysis(analytics_df)
-    elif selected_page == "Hypothesis Testing":
-        _render_hypothesis_testing(analytics_df)
-    elif selected_page == "Visualization":
-        _render_visualization_page(analytics_df)
-    elif selected_page == "AI Data Analyst":
-        _render_ai_data_analyst(db, analytics_df)
-    elif selected_page == "Ask Your Data":
-        _render_ask_your_data()
+    page_handlers = {
+        "home": lambda: _render_home_page(db),
+        "executive-dashboard": lambda: _render_executive_dashboard(db, analytics_df),
+        "data-explorer": lambda: _render_data_explorer(db),
+        "statistical-analysis": lambda: _render_statistical_analysis(analytics_df),
+        "hypothesis-testing": lambda: _render_hypothesis_testing(analytics_df),
+        "visualization": lambda: _render_visualization_page(analytics_df),
+        "ai-data-analyst": lambda: _render_ai_data_analyst(db, analytics_df),
+        "ask-your-data": _render_ask_your_data,
+    }
+
+    nav_sections: dict[str, list[Any]] = {}
+    for section_title, items in PAGE_GROUPS:
+        nav_sections[section_title] = [
+            st.Page(
+                page_handlers[url_path],
+                title=title,
+                icon=icon,
+                url_path=url_path,
+                default=(url_path == "home"),
+            )
+            for title, icon, url_path in items
+        ]
+
+    current_page = st.navigation(nav_sections, position="sidebar", expanded=True)
+    current_page.run()
+    _render_sidebar_footer(analytics_df)
 
 
 if __name__ == "__main__":
