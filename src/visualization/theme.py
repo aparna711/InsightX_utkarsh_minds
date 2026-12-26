@@ -445,10 +445,11 @@ def get_indigo_css() -> str:
             margin-bottom: 0.35rem;
         }}
         .ix-kpi-value {{
-            font-size: 30px;
+            font-size: 24px;
             font-weight: 700;
             color: {p.text_primary};
-            line-height: 1.2;
+            line-height: 1.25;
+            word-break: break-word;
         }}
         .ix-kpi-sub {{
             font-size: 14px;
@@ -512,7 +513,7 @@ def get_indigo_css() -> str:
                 font-size: 21px !important;
             }}
             .ix-kpi-value {{
-                font-size: 24px !important;
+                font-size: 22px !important;
             }}
             .ix-kpi-label {{
                 font-size: 14px !important;

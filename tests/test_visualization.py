@@ -68,7 +68,7 @@ def test_indigo_theme_palette_and_streamlit_config() -> None:
         "17px",
         "34px",
         "24px",
-        "30px",
+        "26px",
         "15px",
         "44px",
         "#312E81",
