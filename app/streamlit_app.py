@@ -29,7 +29,9 @@ from src.exceptions import InsightXError
 from src.genai.analyst import AIDataAnalyst, AskYourDataEngine, resolve_gemini_api_key
 from src.statistics.descriptive import StatisticalAnalyzer
 from src.statistics.hypothesis import HypothesisTester
+from src.statistics.report import ReportGenerator
 from src.visualization.charts import (
+    VisualizationManager,
     build_bar_chart,
     build_box_chart,
     build_heatmap_chart,
@@ -877,8 +879,28 @@ def _render_ai_data_analyst(db: DatabaseManager, raw_df: pd.DataFrame) -> None:
     with st.expander("Inspect Verified JSON Context Sent to LLM", expanded=False):
         st.code(brief.to_json(), language="json")
 
+    reporter = ReportGenerator()
+    report_md = reporter.generate_markdown(brief)
+    st.download_button(
+        label="Download Verified Analytics Report (Markdown)",
+        data=report_md.encode("utf-8"),
+        file_name="insightx_verified_report.md",
+        mime="text/markdown",
+    )
+
+    sample_questions = [
+        "Custom question...",
+        "What was the total revenue last month?",
+        "Which city generated the highest revenue?",
+        "What are the top five products?",
+        "Did top campaigns differ significantly in spending?",
+        "Explain the major factors contributing to recent monthly revenue changes.",
+    ]
+    chosen_prompt = st.selectbox("Quick business question (optional)", options=sample_questions)
+    default_q = "" if chosen_prompt == "Custom question..." else chosen_prompt
     focus_q = st.text_input(
-        "Optional executive focus question",
+        "Focus question for AI explanation",
+        value=default_q,
         placeholder="e.g., Summarize regional performance, monthly trends, and statistical findings.",
     )
     if st.button("Generate Verified AI Narrative", disabled=not analyst.is_configured):

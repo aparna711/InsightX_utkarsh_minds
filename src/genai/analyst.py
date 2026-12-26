@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -29,8 +30,16 @@ class LLMClientProtocol(Protocol):
         """Generate text from a prompt."""
 
 
-class GeminiLLMClient:
-    """Thin wrapper around the google-genai SDK reading GEMINI_API_KEY from env."""
+class BaseLLMClient(ABC):
+    """Abstract base class for LLM text generation backends."""
+
+    @abstractmethod
+    def generate_text(self, prompt: str) -> str:
+        """Generate text from a prompt."""
+
+
+class GeminiLLMClient(BaseLLMClient):
+    """Concrete LLM client wrapping the google-genai SDK."""
 
     def __init__(self, api_key: str, model_name: str | None = None) -> None:
         self.api_key = api_key
@@ -67,47 +76,8 @@ def resolve_gemini_api_key(explicit_key: str | None = None) -> str | None:
     return cleaned
 
 
-@dataclass(frozen=True)
-class VerifiedAnalyticsBrief:
-    """Python/SQL-verified facts sent to the AI Data Analyst."""
-
-    kpis: dict[str, Any]
-    top_regions: list[dict[str, Any]]
-    top_categories: list[dict[str, Any]]
-    monthly_trend: list[dict[str, Any]]
-    campaign_roi: list[dict[str, Any]]
-    descriptive_stats: dict[str, Any]
-    hypothesis_tests: list[dict[str, Any]]
-
-    def to_json(self) -> str:
-        return json.dumps(
-            {
-                "kpis": self.kpis,
-                "top_regions": self.top_regions,
-                "top_categories": self.top_categories,
-                "monthly_trend": self.monthly_trend,
-                "campaign_roi": self.campaign_roi,
-                "descriptive_stats": self.descriptive_stats,
-                "hypothesis_tests": self.hypothesis_tests,
-            },
-            indent=2,
-            default=str,
-        )
-
-
-@dataclass(frozen=True)
-class AskYourDataResult:
-    """End-to-end result of Ask Your Data: NL -> SQL -> SQLite -> Table + Chart."""
-
-    question: str
-    generated_sql: str
-    execution: QueryExecutionResult
-    chart: go.Figure | None
-    explanation: str
-
-
-class AIDataAnalyst:
-    """Explains ONLY verified Python/SQL metrics; never fabricates numbers or causes."""
+class BaseGenAIService(ABC):
+    """Shared base class for GenAI-powered analytics components."""
 
     def __init__(
         self,
@@ -123,14 +93,58 @@ class AIDataAnalyst:
     def is_configured(self) -> bool:
         return self._llm_client is not None or self._api_key is not None
 
-    def _get_client(self) -> LLMClientProtocol:
+    def _get_client(self, missing_key_message: str) -> LLMClientProtocol:
         if self._llm_client is not None:
             return self._llm_client
         if self._api_key is None:
-            raise GenAIError(
-                "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in your environment to enable AI explanations."
-            )
+            raise GenAIError(missing_key_message)
         return GeminiLLMClient(api_key=self._api_key, model_name=self._model_name)
+
+
+@dataclass(frozen=True)
+class VerifiedAnalyticsBrief:
+    """Python/SQL-verified facts sent to the AI Data Analyst."""
+
+    kpis: dict[str, Any]
+    top_regions: list[dict[str, Any]]
+    top_categories: list[dict[str, Any]]
+    monthly_trend: list[dict[str, Any]]
+    campaign_roi: list[dict[str, Any]]
+    descriptive_stats: dict[str, Any]
+    hypothesis_tests: list[dict[str, Any]]
+    top_products: list[dict[str, Any]] = field(default_factory=list)
+    latest_month_comparison: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "kpis": self.kpis,
+            "latest_month_comparison": self.latest_month_comparison,
+            "top_regions": self.top_regions,
+            "top_products": self.top_products,
+            "top_categories": self.top_categories,
+            "monthly_trend": self.monthly_trend,
+            "campaign_roi": self.campaign_roi,
+            "descriptive_stats": self.descriptive_stats,
+            "hypothesis_tests": self.hypothesis_tests,
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), indent=2, default=str)
+
+
+@dataclass(frozen=True)
+class AskYourDataResult:
+    """End-to-end result of Ask Your Data: NL -> SQL -> SQLite -> Table + Chart."""
+
+    question: str
+    generated_sql: str
+    execution: QueryExecutionResult
+    chart: go.Figure | None
+    explanation: str
+
+
+class AIDataAnalyst(BaseGenAIService):
+    """Explains ONLY verified Python/SQL metrics; never fabricates numbers or causes."""
 
     def build_verified_brief(
         self,
@@ -142,7 +156,23 @@ class AIDataAnalyst:
         if analytics_df.empty:
             raise GenAIError("Cannot build verified brief from an empty dataset.")
 
-        total_revenue = float(pd.to_numeric(analytics_df["total_amount_inr"], errors="coerce").sum())
+        amount_col = next(
+            (c for c in ("total_amount_inr", "net_amount_inr", "amount", "revenue") if c in analytics_df.columns),
+            None,
+        )
+        if amount_col is None:
+            numeric_candidates = [
+                c
+                for c in analytics_df.columns
+                if pd.api.types.is_numeric_dtype(analytics_df[c]) and not pd.api.types.is_bool_dtype(analytics_df[c])
+            ]
+            amount_col = numeric_candidates[0] if numeric_candidates else None
+
+        total_revenue = (
+            float(pd.to_numeric(analytics_df[amount_col], errors="coerce").sum())
+            if amount_col
+            else 0.0
+        )
         total_orders = int(len(analytics_df))
         aov = total_revenue / total_orders if total_orders > 0 else 0.0
         total_profit = (
@@ -159,17 +189,35 @@ class AIDataAnalyst:
             "estimated_profit_inr": round(total_profit, 2) if total_profit is not None else None,
         }
 
-        # Pull SQL summaries safely if standard tables exist
         top_regions: list[dict[str, Any]] = []
         top_categories: list[dict[str, Any]] = []
         monthly_trend: list[dict[str, Any]] = []
         campaign_roi: list[dict[str, Any]] = []
+        top_products: list[dict[str, Any]] = []
+        latest_month_comparison: dict[str, Any] = {}
 
         try:
-            top_regions = db_manager.run_named_query("regional_revenue_summary").head(5).to_dict("records")
-            top_categories = db_manager.run_named_query("category_profitability_analysis").head(5).to_dict("records")
-            monthly_trend = db_manager.run_named_query("monthly_revenue_growth_and_running_total").to_dict("records")
-            campaign_roi = db_manager.run_named_query("campaign_roi_and_attribution").head(5).to_dict("records")
+            top_regions = db_manager.run_named_query("regional_revenue_summary").head(10).to_dict("records")
+            top_categories = db_manager.run_named_query("category_profitability_analysis").head(10).to_dict("records")
+            monthly_df = db_manager.run_named_query("monthly_revenue_growth_and_running_total")
+            monthly_trend = monthly_df.to_dict("records")
+            campaign_roi = db_manager.run_named_query("campaign_roi_and_attribution").to_dict("records")
+            top_products_df = db_manager.run_named_query("top_products_per_category")
+            if not top_products_df.empty:
+                top_products = (
+                    top_products_df.sort_values("product_revenue_inr", ascending=False)
+                    .head(10)
+                    .to_dict("records")
+                )
+            if not monthly_df.empty:
+                last_row = monthly_df.iloc[-1].to_dict()
+                latest_month_comparison = {
+                    "latest_month": last_row.get("sales_month"),
+                    "latest_month_revenue_inr": last_row.get("monthly_revenue_inr"),
+                    "prev_month_revenue_inr": last_row.get("prev_month_revenue_inr"),
+                    "mom_growth_pct": last_row.get("mom_growth_pct"),
+                    "latest_month_orders": last_row.get("order_count"),
+                }
         except Exception:
             # Custom uploaded single-table datasets fall back cleanly to DataFrame summaries
             pass
@@ -180,6 +228,13 @@ class AIDataAnalyst:
             for c in ("total_amount_inr", "quantity", "customer_age")
             if c in analytics_df.columns and analytics_df[c].dropna().shape[0] > 0
         ]
+        if not numeric_cols:
+            numeric_cols = [
+                str(c)
+                for c in analytics_df.columns
+                if pd.api.types.is_numeric_dtype(analytics_df[c]) and not pd.api.types.is_bool_dtype(analytics_df[c])
+            ][:5]
+
         desc_stats = (
             {k: v.to_dict() for k, v in analyzer.describe_dataframe(analytics_df, columns=numeric_cols).items()}
             if numeric_cols
@@ -220,6 +275,8 @@ class AIDataAnalyst:
             campaign_roi=campaign_roi,
             descriptive_stats=desc_stats,
             hypothesis_tests=hypothesis_results,
+            top_products=top_products,
+            latest_month_comparison=latest_month_comparison,
         )
 
     def explain_verified_brief(
@@ -228,7 +285,9 @@ class AIDataAnalyst:
         focus_question: str | None = None,
     ) -> str:
         """Ask the LLM to narrate ONLY the verified JSON numbers without inventing figures or causes."""
-        client = self._get_client()
+        client = self._get_client(
+            "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in your environment to enable AI explanations."
+        )
         question_line = (
             f"User focus question: {focus_question.strip()}\n"
             if focus_question and focus_question.strip()
@@ -247,7 +306,10 @@ class AIDataAnalyst:
         return client.generate_text(prompt)
 
 
-class AskYourDataEngine:
+AIAnalyst = AIDataAnalyst
+
+
+class AskYourDataEngine(BaseGenAIService):
     """Translates natural language questions into validated read-only SQLite SELECT queries."""
 
     def __init__(
@@ -259,28 +321,13 @@ class AskYourDataEngine:
         max_rows: int = 200,
         timeout_seconds: float = 2.0,
     ) -> None:
+        super().__init__(api_key=api_key, model_name=model_name, llm_client=llm_client)
         self.db_path = Path(db_path)
-        self._api_key = resolve_gemini_api_key(api_key)
-        self._model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        self._llm_client = llm_client
         self.executor = ReadOnlySQLExecutor(
             db_path=self.db_path,
             max_rows=max_rows,
             timeout_seconds=timeout_seconds,
         )
-
-    @property
-    def is_configured(self) -> bool:
-        return self._llm_client is not None or self._api_key is not None
-
-    def _get_client(self) -> LLMClientProtocol:
-        if self._llm_client is not None:
-            return self._llm_client
-        if self._api_key is None:
-            raise GenAIError(
-                "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY to translate natural language questions into SQL."
-            )
-        return GeminiLLMClient(api_key=self._api_key, model_name=self._model_name)
 
     def get_schema_context(self) -> str:
         """Inspect live SQLite tables and views dynamically via read-only connection."""
@@ -300,7 +347,9 @@ class AskYourDataEngine:
         if not question or not question.strip():
             raise GenAIError("Please enter a non-empty analytical question.")
 
-        client = self._get_client()
+        client = self._get_client(
+            "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY to translate natural language questions into SQL."
+        )
         schema_ddl = self.get_schema_context()
         prompt = (
             "You are a senior SQLite analytics engineer.\n"
@@ -373,6 +422,7 @@ class AskYourDataEngine:
             f"QUERY_RESULT_JSON:\n{preview_json}"
         )
         try:
-            return self._get_client().generate_text(prompt)
+            client = self._get_client("GEMINI_API_KEY is not configured.")
+            return client.generate_text(prompt)
         except GenAIError:
             return f"Returned {exec_res.row_count} row(s) in {exec_res.elapsed_ms:.1f} ms."

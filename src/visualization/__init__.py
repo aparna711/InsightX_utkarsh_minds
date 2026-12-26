@@ -1,6 +1,7 @@
 """Indigo Analytics theme tokens and Plotly visualization helpers."""
 
 from src.visualization.charts import (
+    VisualizationManager,
     build_auto_chart,
     build_bar_chart,
     build_box_chart,
@@ -31,6 +32,7 @@ __all__ = [
     "INDIGO_TEMPLATE_NAME",
     "IndigoPalette",
     "PALETTE",
+    "VisualizationManager",
     "apply_indigo_layout",
     "build_auto_chart",
     "build_bar_chart",
